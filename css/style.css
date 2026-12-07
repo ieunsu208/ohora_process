@@ -24,7 +24,6 @@
 
 body {
   margin: 0;
-  min-width: 1280px;
   font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   color: var(--c-black);
   -webkit-font-smoothing: antialiased;
@@ -236,7 +235,7 @@ img { display: block; max-width: 100%; }
 /* =========================================================
    5. Style Guide
    ========================================================= */
-.style { position: relative; z-index: 1; background: var(--c-beige); padding-top: 80px; }
+.style { position: relative; overflow: hidden; background: var(--c-beige); padding-top: 80px; }   /* 그리드 이미지가 섹션 끝에서 잘리도록 (Figma 동일) */
 
 .style__title {
   font-size: 36px;
@@ -299,7 +298,7 @@ img { display: block; max-width: 100%; }
 .w-bold     { font-weight: 700; }
 
 /* Color */
-.color__swatches { display: flex; }
+.color__swatches { display: grid; grid-template-columns: 724fr 348fr; }   /* 1920 기준 724 : 348 */
 .swatch {
   position: relative;
   display: flex;
@@ -310,8 +309,8 @@ img { display: block; max-width: 100%; }
   line-height: 1.4;
   letter-spacing: -0.02em;
 }
-.swatch--black { flex: 724; background: var(--c-black); color: #fff; }
-.swatch--white { flex: 348; background: #fff; color: var(--c-black); }
+.swatch--black { background: var(--c-black); color: #fff; }
+.swatch--white { background: #fff; color: var(--c-black); }
 
 /* Grid Guide */
 .grid-guide { margin-top: 87px; }
@@ -326,7 +325,7 @@ img { display: block; max-width: 100%; }
 .grid-guide__visual {
   position: relative;
   width: 74.271%;          /* 1426 / 1920 */
-  margin: 40px auto -138px; /* 다음 섹션(목업)에 138px 걸쳐 배치 */
+  margin: 40px auto -138px; /* 802px 중 664px만 보이고 섹션 끝(1661px)에서 잘림 */
   aspect-ratio: 1920 / 1080;
 }
 .grid-guide__visual img { width: 100%; height: 100%; object-fit: cover; }
@@ -349,7 +348,6 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
   background: #fff;
 }
-.mockup .site-link { position: absolute; inset: 0; z-index: 0; display: block; }
 .mockup img {
   position: absolute;
   left: -4.896%;           /* -94 / 1920 */
@@ -357,56 +355,6 @@ img { display: block; max-width: 100%; }
   width: 104.896%;         /* 2014 / 1920 */
   max-width: none;
   height: auto;
-}
-
-/* 리브랜딩 사이트 링크 */
-.site-link { position: relative; cursor: pointer; }
-.site-link:focus-visible { outline: 3px solid var(--c-red); outline-offset: 4px; }
-
-/* 호버 시 어둡게 + '웹사이트 보러가기' 버튼 노출 */
-.site-link__hover {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: rgba(18, 18, 18, 0.5);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.site-link:hover .site-link__hover,
-.site-link:focus-visible .site-link__hover { opacity: 1; }
-
-.site-link__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 18px 40px;
-  border: 1px solid #fff;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(4px);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.02em;
-  color: #fff;
-  white-space: nowrap;
-  transform: translateY(12px);
-  transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease;
-}
-.site-link:hover .site-link__btn,
-.site-link:focus-visible .site-link__btn { transform: translateY(0); }
-.site-link__btn:hover { background: #fff; color: var(--c-black); }
-.site-link__arrow { font-size: 18px; }
-
-/* 메인 페이지 전체 화면은 세로로 길어서, 버튼이 화면 중앙에 따라오도록 고정 */
-.mainpage__shot .site-link__hover { align-items: flex-start; }
-.mainpage__shot .site-link__btn {
-  position: sticky;
-  top: calc(50vh - 31px);
-  margin-top: 120px;
 }
 
 /* =========================================================
@@ -423,9 +371,9 @@ img { display: block; max-width: 100%; }
 .mainpage__shot {
   display: block;
   width: 50.714%;          /* 852 / 1680 */
+  height: auto;
   margin-left: auto;
 }
-.mainpage__shot img { width: 100%; height: auto; }
 
 .minimap {
   position: absolute;
@@ -476,3 +424,50 @@ img { display: block; max-width: 100%; }
   margin-left: -2.887px;
   background: url("../assets/images/line-annotation.svg") no-repeat left center;
 }
+
+/* =========================================================
+   Fade Up — 섹션이 화면에 들어올 때마다 반복
+   ========================================================= */
+.js-fade section > * {
+  opacity: 0;
+  transform: translateY(60px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.js-fade section.is-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-fade section > * { opacity: 1; transform: none; transition: none; }
+}
+
+/* =========================================================
+   Up Button — 100px 이상 스크롤하면 우측 하단에 노출
+   ========================================================= */
+.up-btn {
+  position: fixed;
+  right: 40px;
+  bottom: 40px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  padding: 3px;
+  border: 1px solid #d6d6d6;
+  border-radius: 100px;
+  background: #fff;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+}
+.up-btn.is-show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.up-btn img { width: 34px; height: 34px; }
+.up-btn:focus-visible { outline: 3px solid var(--c-red); outline-offset: 4px; }
